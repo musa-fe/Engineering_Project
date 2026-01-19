@@ -15,3 +15,4 @@ logs/
 airflow-*.pid
 airflow.db
 standalone_admin_password.txt
+docs/
