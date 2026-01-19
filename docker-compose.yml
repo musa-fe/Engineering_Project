@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  mysql_db:
+    image: mysql:8.0
+    container_name: weg_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: travel_funnel
+      MYSQL_USER: etl_user
+      MYSQL_PASSWORD: etl_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+
+  airflow-webserver:
+    build: .
+    container_name: airflow_webserver
+    restart: on-failure
+    command: webserver
+    ports:
+      - "8080:8080"
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=mysql+pymysql://etl_user:etl_password@mysql_db:3306/travel_funnel
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__WEBSERVER__SECRET_KEY=gizli_anahtar_123
+      - MYSQL_HOST=mysql_db  
+      - MYSQL_PORT=3306     
+      - MYSQL_USER=etl_user
+      - MYSQL_PASSWORD=etl_password
+      - MYSQL_DB=travel_funnel
+      # GCP Credentials (GCS kullanimi icin)
+      # - GOOGLE_APPLICATION_CREDENTIALS=/opt/airflow/secrets/gcp-key.json
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./data:/opt/airflow/data
+      - ./staging_data:/opt/airflow/staging_data
+      # GCP Key dosyasi (GCS kullanimi icin)
+      # - ./secrets/gcp-key.json:/opt/airflow/secrets/gcp-key.json:ro
+    depends_on:
+      mysql_db:
+        condition: service_healthy
+
+
+  airflow-scheduler:
+    build: .
+    container_name: airflow_scheduler
+    restart: on-failure
+    command: scheduler
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=mysql+pymysql://etl_user:etl_password@mysql_db:3306/travel_funnel
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__WEBSERVER__SECRET_KEY=gizli_anahtar_123
+      - MYSQL_HOST=mysql_db  
+      - MYSQL_PORT=3306       
+      - MYSQL_USER=etl_user
+      - MYSQL_PASSWORD=etl_password
+      - MYSQL_DB=travel_funnel
+      # GCP Credentials (GCS kullanimi icin)
+      # - GOOGLE_APPLICATION_CREDENTIALS=/opt/airflow/secrets/gcp-key.json
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./data:/opt/airflow/data
+      - ./staging_data:/opt/airflow/staging_data
+      # GCP Key dosyasi (GCS kullanimi icin)
+      # - ./secrets/gcp-key.json:/opt/airflow/secrets/gcp-key.json:ro
+    depends_on:
+      mysql_db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:

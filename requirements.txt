@@ -1,0 +1,22 @@
+# Core Data Processing
+pandas
+numpy
+
+# Database Connectors
+pymysql
+sqlalchemy
+google-cloud-bigquery
+db-dtypes
+
+# Environment Configuration
+python-dotenv
+
+# Apache Airflow
+apache-airflow-providers-mysql
+
+# NOT: gcsfs ve pyarrow Docker build'de sorun cikarabilir
+# GCS kullanilacaksa asagidaki satiri acin:
+# gcsfs>=2023.1.0
+
+# Test (lokal calistirmak icin)
+# pytest>=7.0.0

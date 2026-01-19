@@ -1,0 +1,17 @@
+.env
+secrets/
+*.pem
+data/
+staging_data/
+*.parquet
+*.csv
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+.idea/
+logs/
+airflow-*.pid
+airflow.db
+standalone_admin_password.txt
