@@ -17,6 +17,7 @@ class FunnelTransformer:
     def transform(self) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         logger.info("Donusum basliyor...")
         
+        self._normalize_strings()
         self._cast_types()
         
         users_df = self._extract_users()
@@ -29,6 +30,22 @@ class FunnelTransformer:
         )
         
         return users_df, hotels_df, funnel_df
+
+    def _normalize_strings(self) -> None:
+        string_cols = ['country', 'hotel_name', 'device_type', 'page_name', 
+                       'search_query', 'payment_status', 'currency']
+        
+        for col in string_cols:
+            if col in self.df.columns:
+                self.df[col] = (
+                    self.df[col]
+                    .astype(str)
+                    .str.strip()
+                    .str.lower()
+                    .replace('nan', np.nan)
+                )
+        
+        logger.debug(f"String normalizasyonu tamamlandi: {[c for c in string_cols if c in self.df.columns]}")
 
     def _cast_types(self) -> None:
         if 'timestamp' in self.df.columns:

@@ -30,6 +30,7 @@ class BigQueryLoader(BaseLoader):
 
         job_config = bigquery.LoadJobConfig(
             write_disposition="WRITE_TRUNCATE",
+            schema=schema.get('bq_schema'),
         )
         
         try:
